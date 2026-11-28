@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500" viewBox="0 0 800 500">
+  <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#06291d"/><stop offset="1" stop-color="#0e7a52"/>
+  </linearGradient></defs>
+  <rect width="800" height="500" fill="url(#g)"/>
+  <g fill="none" stroke="#c9a13a" stroke-opacity="0.14" stroke-width="2"><rect x="250" y="70" width="300" height="300"/><rect x="250" y="70" width="300" height="300" transform="rotate(45 400 220)"/></g>
+  <g fill="none" stroke="#c9a13a" stroke-opacity="0.22" stroke-width="2"><rect x="318" y="138" width="164" height="164"/><rect x="318" y="138" width="164" height="164" transform="rotate(45 400 220)"/></g>
+  <text x="400" y="120" text-anchor="middle" font-family="system-ui, sans-serif" font-weight="800" font-size="40" fill="#ffffff">Kultum Ramadhan</text>
+  <text x="400" y="225" text-anchor="middle" font-family="system-ui, sans-serif" font-weight="800" font-size="80" fill="#c9a13a">Hari ke-19</text>
+  <text x="400" y="290" text-anchor="middle" font-family="system-ui, sans-serif" font-weight="600" font-size="30" fill="#ffffff">19 Ramadhan 1448 H</text>
+  <text x="400" y="460" text-anchor="middle" font-family="system-ui, sans-serif" font-weight="600" font-size="20" fill="#c9a13a" letter-spacing="6">PCM WEDI</text>
+</svg>

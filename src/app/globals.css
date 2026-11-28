@@ -1,26 +1,384 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
+  /* ── Hijau persyarikatan ───────────────────────── */
+  --color-brand: #0e7a52;
+  --color-brand-600: #0b6243;
+  --color-brand-dark: #084a34;
+  --color-brand-deeper: #06291d;
+  --color-brand-mint: #e7f4ed;
+  --color-brand-mist: #f2f8f4;
+
+  /* ── Emas aksen ────────────────────────────────── */
+  --color-accent: #c9a13a;
+  --color-accent-600: #b18a2d;
+  --color-accent-soft: #f6edd4;
+
+  /* ── LAUTMU (ungu magenta + navy + merah) ──────── */
+  --color-lautmu: #a00060;
+  --color-lautmu-600: #86004f;
+  --color-lautmu-dark: #6b0040;
+  --color-lautmu-deeper: #3d0024;
+  --color-lautmu-navy: #081b66;
+  --color-lautmu-red: #ff0000;
+  --color-lautmu-mist: #fbf0f7;
+  --color-lautmu-soft: #f6e3ee;
+
+  /* ── LAZISMU (oranye khas logo) ────────────────── */
+  --color-lazismu: #ff8c19;
+  --color-lazismu-600: #e07510;
+  --color-lazismu-dark: #a24a01;
+  --color-lazismu-deeper: #6b3203;
+  --color-lazismu-gold: #ffcb70;
+  --color-lazismu-mist: #fff4e6;
+  --color-lazismu-soft: #ffe3bf;
+
+  /* ── Netral hangat ─────────────────────────────── */
+  --color-cream: #fbf9f3;
+  --color-ink: #1e2b25;
+
+  /* ── Font ──────────────────────────────────────── */
+  --font-sans: var(--font-jakarta);
+  --font-arabic: var(--font-amiri);
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 5.5rem;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-jakarta), system-ui, -apple-system, "Segoe UI", sans-serif;
+  background-color: var(--color-cream);
+  color: var(--color-ink);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* Teks Arab (Quran) */
+.font-arabic {
+  font-family: var(--font-amiri), "Amiri", "Traditional Arabic", serif;
+  direction: rtl;
+}
+
+::selection {
+  background-color: var(--color-brand);
+  color: #ffffff;
+}
+
+/* ── Pola bintang 8 sudut (rub-el-hizb) ──────────── */
+.pattern-stars-light {
+  background-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHdpZHRoPSc4MCcgaGVpZ2h0PSc4MCcgdmlld0JveD0nMCAwIDgwIDgwJz48ZyBmaWxsPSdub25lJyBzdHJva2U9JyNmZmZmZmYnIHN0cm9rZS1vcGFjaXR5PScwLjA3JyBzdHJva2Utd2lkdGg9JzEnPjxyZWN0IHg9JzgnIHk9JzgnIHdpZHRoPSc0OCcgaGVpZ2h0PSc0OCcvPjxyZWN0IHg9JzgnIHk9JzgnIHdpZHRoPSc0OCcgaGVpZ2h0PSc0OCcgdHJhbnNmb3JtPSdyb3RhdGUoNDUgMzIgMzIpJy8+PC9nPjwvc3ZnPg==");
+  background-size: 80px 80px;
+}
+
+.pattern-stars-green {
+  background-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHdpZHRoPSc4MCcgaGVpZ2h0PSc4MCcgdmlld0JveD0nMCAwIDgwIDgwJz48ZyBmaWxsPSdub25lJyBzdHJva2U9JyMwZTdhNTInIHN0cm9rZS1vcGFjaXR5PScwLjA3JyBzdHJva2Utd2lkdGg9JzEnPjxyZWN0IHg9JzgnIHk9JzgnIHdpZHRoPSc0OCcgaGVpZ2h0PSc0OCcvPjxyZWN0IHg9JzgnIHk9JzgnIHdpZHRoPSc0OCcgaGVpZ2h0PSc0OCcgdHJhbnNmb3JtPSdyb3RhdGUoNDUgMzIgMzIpJy8+PC9nPjwvc3ZnPg==");
+  background-size: 80px 80px;
+}
+
+.pattern-stars-gold {
+  background-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHdpZHRoPSc4MCcgaGVpZ2h0PSc4MCcgdmlld0JveD0nMCAwIDgwIDgwJz48ZyBmaWxsPSdub25lJyBzdHJva2U9JyNjOWExM2EnIHN0cm9rZS1vcGFjaXR5PScwLjEnIHN0cm9rZS13aWR0aD0nMSc+PHJlY3QgeD0nOCcgeT0nOCcgd2lkdGg9JzQ4JyBoZWlnaHQ9JzQ4Jy8+PHJlY3QgeD0nOCcgeT0nOCcgd2lkdGg9JzQ4JyBoZWlnaHQ9JzQ4JyB0cmFuc2Zvcm09J3JvdGF0ZSg0NSAzMiAzMiknLz48L2c+PC9zdmc+");
+  background-size: 80px 80px;
+}
+
+/* ── Animasi ─────────────────────────────────────── */
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.animate-fade-up {
+  animation: fade-up 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes float-slow {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-12px);
+  }
+}
+.animate-float-slow {
+  animation: float-slow 6s ease-in-out infinite;
+}
+
+@keyframes glow-pulse {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 0.85;
+  }
+}
+.animate-glow-pulse {
+  animation: glow-pulse 5s ease-in-out infinite;
+}
+
+/* ── Galeri: Ken Burns (zoom/pan sinematik) ──────── */
+@keyframes kenburns-a {
+  0% {
+    transform: scale(1) translate(0, 0);
+  }
+  100% {
+    transform: scale(1.16) translate(-2.5%, -1.5%);
+  }
+}
+
+@keyframes kenburns-b {
+  0% {
+    transform: scale(1.14) translate(2%, 1.5%);
+  }
+  100% {
+    transform: scale(1) translate(0, 0);
+  }
+}
+
+.kenburns-a {
+  animation: kenburns-a 22s ease-in-out infinite alternate;
+}
+
+.kenburns-b {
+  animation: kenburns-b 20s ease-in-out infinite alternate;
+}
+
+/* Ken Burns halus untuk viewer album (tidak banyak crop) */
+@keyframes kenburns-soft {
+  0% {
+    transform: scale(1) translate(0, 0);
+  }
+  100% {
+    transform: scale(1.07) translate(-1.5%, -1%);
+  }
+}
+.kenburns-soft {
+  animation: kenburns-soft 16s ease-in-out infinite alternate;
+}
+
+/* Transisi masuk foto di viewer (crossfade ringan) */
+@keyframes photo-in {
+  from {
+    opacity: 0;
+    transform: scale(1.03);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+.animate-photo-in {
+  animation: photo-in 0.6s ease-out both;
+}
+
+/* ── Galeri: marquee berjalan tanpa henti ────────── */
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-marquee {
+  animation: marquee 45s linear infinite;
+}
+
+.marquee:hover .animate-marquee {
+  animation-play-state: paused;
+}
+
+/* Masonry kolom untuk galeri */
+.columns-gallery {
+  columns: 2;
+  column-gap: 14px;
+}
+
+@media (min-width: 768px) {
+  .columns-gallery {
+    columns: 3;
+  }
+}
+
+@media (min-width: 1024px) {
+  .columns-gallery {
+    columns: 4;
+  }
+}
+
+/* Sembunyikan scrollbar untuk carousel horizontal */
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* ── Isi artikel/berita (rich text) ─────────────── */
+.article-body {
+  color: var(--color-ink);
+  line-height: 1.8;
+  font-size: 1rem;
+}
+.article-body p {
+  margin-bottom: 1rem;
+  color: #3f3f46;
+}
+.article-body h2 {
+  margin: 1.75rem 0 0.75rem;
+  font-size: 1.4rem;
+  font-weight: 800;
+  color: var(--color-brand-deeper);
+}
+.article-body h3 {
+  margin: 1.5rem 0 0.5rem;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--color-brand-deeper);
+}
+.article-body ul,
+.article-body ol {
+  margin: 0.75rem 0 1rem;
+  padding-left: 1.5rem;
+}
+.article-body ul {
+  list-style: disc;
+}
+.article-body ol {
+  list-style: decimal;
+}
+.article-body li {
+  margin-bottom: 0.35rem;
+}
+.article-body blockquote {
+  margin: 1rem 0;
+  padding: 0.5rem 1rem;
+  border-left: 3px solid var(--color-accent);
+  background: var(--color-brand-mint);
+  color: #52525b;
+  border-radius: 0 0.5rem 0.5rem 0;
+}
+.article-body a {
+  color: var(--color-brand);
+  font-weight: 600;
+  text-decoration: underline;
+}
+.article-body strong {
+  font-weight: 700;
+  color: var(--color-brand-deeper);
+}
+.article-body img {
+  max-width: 100%;
+  border-radius: 0.75rem;
+  margin: 1rem 0;
+}
+.article-body hr {
+  border: 0;
+  border-top: 1px solid var(--color-brand-mint);
+  margin: 1.5rem 0;
+}
+
+/* ── Editor TipTap (ProseMirror) ─────────────────── */
+.ProseMirror {
+  outline: none;
+}
+.ProseMirror p {
+  margin: 0 0 0.5rem;
+}
+.ProseMirror h2 {
+  margin: 0.75rem 0 0.25rem;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--color-brand-deeper);
+}
+.ProseMirror h3 {
+  margin: 0.6rem 0 0.2rem;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--color-brand-deeper);
+}
+.ProseMirror ul,
+.ProseMirror ol {
+  padding-left: 1.25rem;
+  margin: 0.25rem 0;
+}
+.ProseMirror ul {
+  list-style: disc;
+}
+.ProseMirror ol {
+  list-style: decimal;
+}
+.ProseMirror blockquote {
+  border-left: 3px solid var(--color-accent);
+  padding-left: 0.75rem;
+  color: #71717a;
+  margin: 0.5rem 0;
+}
+.ProseMirror a {
+  color: var(--color-brand);
+  text-decoration: underline;
+}
+
+/* ── Isi khutbah (rich text, ada teks Arab) ───────── */
+.khutbah-body {
+  line-height: 1.8;
+}
+.khutbah-body p {
+  margin-bottom: 1.25rem;
+  color: #3f3f46;
+  unicode-bidi: plaintext;
+}
+.khutbah-body p:dir(rtl) {
+  font-family: var(--font-amiri), "Amiri", "Traditional Arabic", serif;
+  font-size: 1.25rem;
+  line-height: 2.2;
+  text-align: right;
+  color: var(--color-brand-deeper);
+}
+.khutbah-body strong {
+  font-weight: 700;
+  color: var(--color-brand-deeper);
+}
+.khutbah-body h2 {
+  margin: 1rem 0 0.5rem;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--color-brand-deeper);
+}
+.khutbah-body h3 {
+  margin: 0.75rem 0 0.4rem;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--color-brand-deeper);
+}
+.khutbah-body ul,
+.khutbah-body ol {
+  padding-left: 1.5rem;
+  margin: 0.5rem 0;
+}
+.khutbah-body ul {
+  list-style: disc;
+}
+.khutbah-body ol {
+  list-style: decimal;
+}
+.khutbah-body blockquote {
+  border-left: 3px solid var(--color-accent);
+  padding-left: 0.75rem;
+  color: #71717a;
+  margin: 0.75rem 0;
+}
+.khutbah-body a {
+  color: var(--color-brand);
+  text-decoration: underline;
 }

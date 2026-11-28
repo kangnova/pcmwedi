@@ -39,3 +39,9 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# data (database & uploads runtime)
+/data/
+
+# keep the example env file (secrets stay ignored)
+!.env.example

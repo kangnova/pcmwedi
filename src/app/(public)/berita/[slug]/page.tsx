@@ -1,0 +1,120 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { getPostBySlug } from "@/lib/site-data";
+import { postBodyHtml } from "@/lib/post-html";
+import { coverMode } from "@/lib/cover";
+import { formatTanggal } from "@/lib/tanggal";
+import PostStats from "@/components/post-stats";
+import ArticleJsonLd from "@/components/article-jsonld";
+
+export const dynamic = "force-dynamic";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const post = getPostBySlug("berita", slug, "approved");
+  if (!post) return { title: "Tidak ditemukan" };
+  const ogImage = `/api/og-image/berita/${slug}`;
+  return {
+    title: post.judul,
+    description: post.ringkasan,
+    openGraph: {
+      title: post.judul,
+      description: post.ringkasan,
+      type: "article",
+      images: [{ url: ogImage, width: 1200, height: 630, alt: post.judul }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: post.judul,
+      description: post.ringkasan,
+      images: [ogImage],
+    },
+    alternates: { canonical: `/berita/${slug}` },
+  };
+}
+
+export default async function BeritaDetail({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  const { slug } = await params;
+  const post = getPostBySlug("berita", slug, "approved");
+  if (!post) notFound();
+  const mode = coverMode(post.gambar);
+
+  return (
+    <>
+      <ArticleJsonLd post={post} type="berita" />
+      <section className="relative overflow-hidden bg-gradient-to-br from-brand-deeper via-brand-dark to-brand text-white">
+        <div className="absolute inset-0 pattern-stars-light opacity-70" />
+        <div className="relative mx-auto max-w-3xl px-6 py-16 text-center md:py-20">
+          <p className="text-[11px] font-bold uppercase tracking-[0.3em] text-accent">
+            {post.kategori} · {formatTanggal(post.tanggal)}
+          </p>
+          <h1 className="mt-4 text-3xl font-extrabold leading-tight tracking-tight md:text-4xl">
+            {post.judul}
+          </h1>
+          {post.pengirim && (
+            <p className="mt-3 text-sm text-white/75">
+              Dikirim oleh: {post.pengirim}
+            </p>
+          )}
+        </div>
+      </section>
+
+      <section className="bg-cream py-14 md:py-20">
+        <article className="mx-auto max-w-3xl px-6">
+          {post.gambar ? (
+            mode === "cover" ? (
+              <img
+                src={post.gambar}
+                alt={post.judul}
+                className="aspect-[16/10] w-full rounded-2xl object-cover shadow-lg"
+              />
+            ) : (
+              <div className="relative flex justify-center overflow-hidden rounded-2xl bg-gradient-to-br from-brand-deeper via-brand-dark to-brand py-8">
+                <div className="absolute inset-0 pattern-stars-light opacity-70" />
+                <img
+                  src={post.gambar}
+                  alt={post.judul}
+                  className="relative h-36 w-auto max-w-[75%] object-contain drop-shadow-lg"
+                />
+              </div>
+            )
+          ) : null}
+          <p className="mt-8 text-lg font-semibold leading-relaxed text-brand-deeper">
+            {post.ringkasan}
+          </p>
+          <div
+            className="article-body mt-6"
+            dangerouslySetInnerHTML={{ __html: postBodyHtml(post.isi) }}
+          />
+          <div className="mt-10 border-t border-brand-mint pt-6">
+            <PostStats
+              id={post.id}
+              title={post.judul}
+              views={post.views}
+              shares={post.shares}
+              copies={post.copies}
+              likes={post.likes}
+            />
+            <div className="mt-5">
+              <Link
+                href="/berita"
+                className="inline-flex items-center gap-2 text-sm font-semibold text-brand transition-colors hover:text-brand-dark"
+              >
+                ← Kembali ke Berita
+              </Link>
+            </div>
+          </div>
+        </article>
+      </section>
+    </>
+  );
+}
