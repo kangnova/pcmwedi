@@ -37,7 +37,7 @@ export const KATEGORI_LABEL: Record<UserKategori, string> = {
 export const DEFAULT_PASSWORD: Record<UserKategori, string> = {
   admin: "CHANGE_ME",
   lautmu: "CHANGE_ME",
-  pimpinan: "pimpinan123",
+  pimpinan: "CHANGE_ME",
   majelis: "CHANGE_ME",
   lembaga: "CHANGE_ME",
   prm: "CHANGE_ME",

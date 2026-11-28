@@ -95,7 +95,8 @@ All values have safe defaults for local development (see `.env.example`):
 | `ADMIN_PASSWORD` | `CHANGE_ME` | Bootstrap administrator password — **change in production** |
 
 Default passwords per account category follow the scheme `password` + category
-(`CHANGE_ME`, `CHANGE_ME`, `CHANGE_ME`, `CHANGE_ME`, `CHANGE_ME`),
+(`CHANGE_ME`, `CHANGE_ME`, `CHANGE_ME`, `CHANGE_ME`, `CHANGE_ME`,
+`CHANGE_ME`),
 defined in `src/lib/user-categories.ts`. They exist so each unit can be handed an account
 quickly; rotate them from `/admin/pengguna` before going live.
 
