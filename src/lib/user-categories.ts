@@ -33,14 +33,15 @@ export const KATEGORI_LABEL: Record<UserKategori, string> = {
 };
 
 // Password default saat reset / pembuatan akun, per kategori.
+// Format: "password" + kategori (mudah dihafal petugas); admin: CHANGE_ME.
 export const DEFAULT_PASSWORD: Record<UserKategori, string> = {
-  admin: "admin123",
-  lautmu: "lautmu123",
+  admin: "CHANGE_ME",
+  lautmu: "CHANGE_ME",
   pimpinan: "pimpinan123",
-  majelis: "majelis123",
-  lembaga: "lembaga123",
-  prm: "prm123",
-  ortom: "ortom123",
+  majelis: "CHANGE_ME",
+  lembaga: "CHANGE_ME",
+  prm: "CHANGE_ME",
+  ortom: "CHANGE_ME",
   unknown: "",
 };
 
