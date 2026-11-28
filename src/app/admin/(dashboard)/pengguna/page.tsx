@@ -3,6 +3,7 @@ import { getUser } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { getUnitCategory, getUnitName, getUnitList } from "@/lib/site-data";
 import type { UserKategori } from "@/lib/user-categories";
+import { defaultPasswordMap } from "@/lib/user-passwords";
 import UsersManager from "@/components/admin/users-manager";
 
 export const dynamic = "force-dynamic";
@@ -59,7 +60,7 @@ export default async function PenggunaPage() {
           lembaga, PRM, dan ortom.
         </p>
       </div>
-      <UsersManager users={users} units={units} />
+      <UsersManager users={users} units={units} defaults={defaultPasswordMap()} />
     </div>
   );
 }

@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation";
 import {
   KATEGORI_LABEL,
   KATEGORI_ORDER,
-  DEFAULT_PASSWORD,
   type UserKategori,
 } from "@/lib/user-categories";
 
@@ -58,9 +57,11 @@ function needsUnit(k: UserKategori): k is UnitKategori {
 export default function UsersManager({
   users,
   units,
+  defaults,
 }: {
   users: U[];
   units: UnitOption[];
+  defaults: Record<string, string>;
 }) {
   const router = useRouter();
   const [modal, setModal] = useState<null | { mode: "add" } | { mode: "edit"; user: U }>(
@@ -81,7 +82,9 @@ export default function UsersManager({
     [users],
   );
 
-  async function post(body: Record<string, unknown>): Promise<boolean> {
+  async function post(
+    body: Record<string, unknown>,
+  ): Promise<Record<string, unknown> | null> {
     setBusy(true);
     setMsg(null);
     try {
@@ -93,12 +96,12 @@ export default function UsersManager({
       const data = await res.json().catch(() => null);
       if (!res.ok || !data?.ok) {
         setMsg({ ok: false, text: data?.error || "Gagal menyimpan." });
-        return false;
+        return null;
       }
-      return true;
+      return data as Record<string, unknown>;
     } catch {
       setMsg({ ok: false, text: "Terjadi kesalahan jaringan." });
-      return false;
+      return null;
     } finally {
       setBusy(false);
     }
@@ -106,17 +109,15 @@ export default function UsersManager({
 
   async function resetPassword(u: U) {
     const label = KATEGORI_LABEL[u.kategori];
-    const defaultPw = DEFAULT_PASSWORD[u.kategori];
-    if (
-      !confirm(
-        `Reset password "${u.username}" ke default ${label} (${defaultPw})?`,
-      )
-    ) {
+    if (!confirm(`Reset password "${u.username}" ke password default ${label}?`)) {
       return;
     }
-    const ok = await post({ action: "reset", id: u.id });
-    if (ok) {
-      setMsg({ ok: true, text: `Password "${u.username}" direset ke: ${defaultPw}` });
+    const data = await post({ action: "reset", id: u.id });
+    if (data) {
+      setMsg({
+        ok: true,
+        text: `Password baru "${u.username}": ${String(data.password ?? "")}`,
+      });
     }
     router.refresh();
   }
@@ -166,10 +167,12 @@ export default function UsersManager({
 
       <div className="flex items-center justify-between gap-3">
         <p className="text-sm text-zinc-500">
-          Password default per kategori: Admin <code>admin123</code> · Lautmu{" "}
-          <code>lautmu123</code> · Pimpinan <code>pimpinan123</code> · Majelis{" "}
-          <code>majelis123</code> · Lembaga <code>lembaga123</code> · PRM{" "}
-          <code>prm123</code> · Ortom <code>ortom123</code>
+          Password default saat ini (hanya di server, tidak di repo): Lautmu{" "}
+          <code>{defaults.lautmu}</code> · Pimpinan <code>{defaults.pimpinan}</code>{" "}
+          · Majelis <code>{defaults.majelis}</code> · Lembaga{" "}
+          <code>{defaults.lembaga}</code> · PRM <code>{defaults.prm}</code> ·
+          Ortom <code>{defaults.ortom}</code>. Password admin diatur di{" "}
+          <code>.env</code> server.
         </p>
         <button
           type="button"
@@ -216,13 +219,13 @@ export default function UsersManager({
           busy={busy}
           onClose={() => setModal(null)}
           onSaved={async (body, isCreate) => {
-            const ok = await post(body);
-            if (ok) {
+            const data = await post(body);
+            if (data) {
               setModal(null);
               setMsg({
                 ok: true,
                 text: isCreate
-                  ? `Pengguna dibuat dengan password default ${DEFAULT_PASSWORD[body.kategori as UserKategori]}.`
+                  ? `Pengguna dibuat. Password: ${String(data.password ?? "")}`
                   : "Pengguna diperbarui.",
               });
               router.refresh();
@@ -429,8 +432,8 @@ function UserModal({
           )}
 
           <p className="rounded-lg bg-zinc-50 px-3 py-2 text-xs text-zinc-500">
-            Password dibuat otomatis sesuai kategori:{" "}
-            <strong>{DEFAULT_PASSWORD[kategori]}</strong>
+            Password dibuat otomatis sesuai kategori (diatur di server) dan
+            ditampilkan setelah akun disimpan.
           </p>
 
           <div className="flex justify-end gap-2 pt-1">

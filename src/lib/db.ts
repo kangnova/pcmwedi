@@ -9,7 +9,8 @@ import {
   type LautmuKonten,
   type LautmuSectionKey,
 } from "@/lib/lautmu-konten";
-import { DEFAULT_PASSWORD, isLembagaSlug } from "@/lib/user-categories";
+import { isLembagaSlug } from "@/lib/user-categories";
+import { defaultPasswordFor } from "@/lib/user-passwords";
 
 const dataDir = path.join(process.cwd(), "data");
 const dbPath = path.join(dataDir, "pcmwedi.db");
@@ -273,15 +274,14 @@ export type PengurusRow = {
 };
 
 const ADMIN_USERNAME = process.env.ADMIN_USERNAME ?? "admin";
-const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD ?? DEFAULT_PASSWORD.admin;
 
 // Seed akun admin + akun tiap unit (idempotent, dipanggil dari auth.ts).
-// Password awal mengikuti default kategori masing-masing.
+// Password awal diambil dari pengaturan server (env / file lokal), bukan kode.
 export function seedUsers() {
   if (!findUserByUsername(ADMIN_USERNAME)) {
     db.prepare(
       "INSERT INTO users (username, password_hash, role) VALUES (?, ?, 'admin')",
-    ).run(ADMIN_USERNAME, hashPassword(ADMIN_PASSWORD));
+    ).run(ADMIN_USERNAME, hashPassword(defaultPasswordFor("admin")));
   }
   const insert = db.prepare(
     "INSERT INTO users (username, password_hash, role, majelis_slug) VALUES (?, ?, 'majelis', ?)",
@@ -289,19 +289,19 @@ export function seedUsers() {
   for (const m of majelis) {
     if (!findUserByUsername(m.slug)) {
       const pw = isLembagaSlug(m.slug)
-        ? DEFAULT_PASSWORD.lembaga
-        : DEFAULT_PASSWORD.majelis;
+        ? defaultPasswordFor("lembaga")
+        : defaultPasswordFor("majelis");
       insert.run(m.slug, hashPassword(pw), m.slug);
     }
   }
   for (const p of prm) {
     if (!findUserByUsername(p.slug)) {
-      insert.run(p.slug, hashPassword(DEFAULT_PASSWORD.prm), p.slug);
+      insert.run(p.slug, hashPassword(defaultPasswordFor("prm")), p.slug);
     }
   }
   for (const o of ortom) {
     if (!findUserByUsername(o.slug)) {
-      insert.run(o.slug, hashPassword(DEFAULT_PASSWORD.ortom), o.slug);
+      insert.run(o.slug, hashPassword(defaultPasswordFor("ortom")), o.slug);
     }
   }
 }
@@ -460,7 +460,7 @@ export function createMajelisUser(
   const k = kategori ?? (isLembagaSlug(slug) ? "lembaga" : "majelis");
   db.prepare(
     "INSERT INTO users (username, password_hash, role, majelis_slug) VALUES (?, ?, 'majelis', ?)",
-  ).run(slug, hashPassword(DEFAULT_PASSWORD[k]), slug);
+  ).run(slug, hashPassword(defaultPasswordFor(k)), slug);
 }
 
 export function deleteMajelisUser(slug: string) {

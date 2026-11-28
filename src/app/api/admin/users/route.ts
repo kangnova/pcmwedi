@@ -11,10 +11,8 @@ import {
 } from "@/lib/db";
 import { getUnitCategory } from "@/lib/site-data";
 import { hashPassword } from "@/lib/password";
-import {
-  DEFAULT_PASSWORD,
-  type UserKategori,
-} from "@/lib/user-categories";
+import { defaultPasswordFor } from "@/lib/user-passwords";
+import type { UserKategori } from "@/lib/user-categories";
 
 async function requireAdmin() {
   const user = await getUser();
@@ -99,7 +97,7 @@ export async function POST(req: Request) {
         { status: 400 },
       );
     }
-    const password = DEFAULT_PASSWORD[kategori];
+    const password = defaultPasswordFor(kategori);
     createUser(username, resolved.role, resolved.majelis_slug, password);
     return NextResponse.json({ ok: true, password });
   }
@@ -167,7 +165,7 @@ export async function POST(req: Request) {
       );
     }
     const kategori = kategoriOf(target.role, target.majelis_slug);
-    const password = DEFAULT_PASSWORD[kategori];
+    const password = defaultPasswordFor(kategori);
     if (!password) {
       return NextResponse.json(
         { ok: false, error: "Kategori pengguna tidak dikenal." },

@@ -32,18 +32,9 @@ export const KATEGORI_LABEL: Record<UserKategori, string> = {
   unknown: "Tidak dikenal",
 };
 
-// Password default saat reset / pembuatan akun, per kategori.
-// Format: "password" + kategori (mudah dihafal petugas); admin: CHANGE_ME.
-export const DEFAULT_PASSWORD: Record<UserKategori, string> = {
-  admin: "CHANGE_ME",
-  lautmu: "CHANGE_ME",
-  pimpinan: "CHANGE_ME",
-  majelis: "CHANGE_ME",
-  lembaga: "CHANGE_ME",
-  prm: "CHANGE_ME",
-  ortom: "CHANGE_ME",
-  unknown: "",
-};
+// Password default per kategori ada di `src/lib/user-passwords.ts` (khusus
+// server, dari env / file lokal git-ignored). File ini dipakai juga oleh
+// komponen client, jadi TIDAK boleh memuat password apa pun.
 
 export type Role = "admin" | "lautmu" | "pimpinan" | "majelis";
 

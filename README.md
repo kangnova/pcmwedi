@@ -85,20 +85,21 @@ with zero rows** (no users, no posts, no sessions, no uploads):
 mkdir -p data && cp db/pcmwedi-empty.db data/pcmwedi.db
 ```
 
-### Environment variables (optional)
+### Environment variables
 
-All values have safe defaults for local development (see `.env.example`):
+Copy `.env.example` to `.env` on the server and fill in the values — `.env` is git-ignored.
 
-| Variable | Default | Purpose |
-| --- | --- | --- |
-| `ADMIN_USERNAME` | `admin` | Bootstrap administrator username |
-| `ADMIN_PASSWORD` | `CHANGE_ME` | Bootstrap administrator password — **change in production** |
+| Variable | Purpose |
+| --- | --- |
+| `ADMIN_USERNAME` | Bootstrap administrator username (default `admin`) |
+| `ADMIN_PASSWORD` | Bootstrap administrator password — required for a fresh database |
+| `MAJELIS_PASSWORD`, `LEMBAGA_PASSWORD`, `PRM_PASSWORD`, `ORTOM_PASSWORD`, `LAUTMU_PASSWORD`, `PIMPINAN_PASSWORD` | Optional default password per account category |
 
-Default passwords per account category follow the scheme `password` + category
-(`CHANGE_ME`, `CHANGE_ME`, `CHANGE_ME`, `CHANGE_ME`, `CHANGE_ME`,
-`CHANGE_ME`),
-defined in `src/lib/user-categories.ts`. They exist so each unit can be handed an account
-quickly; rotate them from `/admin/pengguna` before going live.
+No password lives in the source tree. When a category variable is unset, the app
+generates a random password for that category on first use and stores it in
+`data/.default-passwords.json` (mode 600, git-ignored), so every installation has
+its own defaults. Generated / configured passwords are shown once in
+`/admin/pengguna` when an account is created or reset — rotate them from there.
 
 ## Production deployment
 
