@@ -9,7 +9,7 @@ Situs: https://pcmwedi.web.id
 
 1. Buka https://pcmwedi.web.id/admin/login
 2. Username: admin
-3. Password: password admin kamu (bawaan awal "admin123" kalau belum pernah diganti)
+3. Password: password admin kamu (kalau belum punya, minta ke pengelola situs — password tidak ditulis di repositori)
 4. Setelah masuk, klik menu "Konten" di sebelah kiri.
 
 ---
