@@ -3,6 +3,7 @@
 import { useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import CameraPhotoButton from "@/components/admin/camera-photo-capture";
+import { uploadVariant } from "@/lib/img";
 
 export type DokumentasiItem = {
   id: number;
@@ -184,7 +185,7 @@ export default function LautmuDokumentasi({
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
-                      src={path}
+                      src={uploadVariant(path, 320)}
                       alt="Foto tersimpan"
                       className="h-full w-full object-cover"
                     />
@@ -205,7 +206,7 @@ export default function LautmuDokumentasi({
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
-                      src={it.url}
+                      src={uploadVariant(it.url, 640)}
                       alt={`Foto baru ${i + 1}`}
                       className="h-full w-full object-cover"
                     />
@@ -310,7 +311,7 @@ export default function LautmuDokumentasi({
               <div className="relative">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src={d.gambar[0]}
+                  src={uploadVariant(d.gambar[0], 640)}
                   alt={d.judul}
                   loading="lazy"
                   className="h-40 w-full object-cover"

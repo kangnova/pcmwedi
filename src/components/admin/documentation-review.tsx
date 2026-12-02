@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { uploadVariant } from "@/lib/img";
 
 export type ReviewFile = {
   id: number;
@@ -242,7 +243,7 @@ export default function DocumentationReview({ groups }: { groups: ReviewGroup[] 
                   >
                     {f.type === "video" ? (
                       <video
-                        src={f.url}
+                        src={uploadVariant(f.url, 320)}
                         controls
                         preload="metadata"
                         className="aspect-[4/3] w-full bg-black object-contain"
@@ -250,7 +251,7 @@ export default function DocumentationReview({ groups }: { groups: ReviewGroup[] 
                     ) : (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img
-                        src={f.url}
+                        src={uploadVariant(f.url, 320)}
                         alt={f.name}
                         className="aspect-[4/3] w-full object-cover"
                       />

@@ -38,9 +38,13 @@ const OPT_DIR = path.join(uploadsDir, "..", ".opt");
 const IMAGE_EXT = new Set([".jpg", ".jpeg", ".png", ".webp"]);
 const MAX_W = 1600;
 
-function optPathFor(rel: string): string {
+// Lebar turunan yang diizinkan untuk `?w=` (thumbnail kartu, strip, lightbox).
+// Menghemat bandwidth: thumbnail 160px tidak perlu mengunduh file 1600px.
+const ALLOWED_W = new Set([160, 320, 480, 640, 960, 1280, 1600]);
+
+function optPathFor(rel: string, width: number): string {
   const key = rel.replace(/[\\/]+/g, "__");
-  return path.join(OPT_DIR, key + ".webp");
+  return path.join(OPT_DIR, key + (width === MAX_W ? "" : `-w${width}`) + ".webp");
 }
 
 export async function GET(
@@ -59,6 +63,8 @@ export async function GET(
   }
 
   const rel = path.join(...segments);
+  const wParam = Number(new URL(req.url).searchParams.get("w"));
+  const width = ALLOWED_W.has(wParam) ? wParam : MAX_W;
   const full = path.resolve(uploadsDir, rel);
   if (!full.startsWith(uploadsDir + path.sep) || !fs.existsSync(full)) {
     return new NextResponse("Not found", { status: 404 });
@@ -72,7 +78,7 @@ export async function GET(
   // Foto kamera/upload bisa 2–3MB+; ini memangkasnya ke puluhan-ratusan KB
   // dan hasilnya di-cache permanen (immutable) karena nama file unik.
   if (IMAGE_EXT.has(ext)) {
-    const opt = optPathFor(rel);
+    const opt = optPathFor(rel, width);
     if (fs.existsSync(opt)) {
       const buf = fs.readFileSync(opt);
       return new NextResponse(new Uint8Array(buf), {
@@ -87,8 +93,8 @@ export async function GET(
     try {
       const buf = await sharp(full)
         .rotate()
-        .resize({ width: MAX_W, withoutEnlargement: true })
-        .webp({ quality: 82 })
+        .resize({ width, withoutEnlargement: true })
+        .webp({ quality: width <= 480 ? 78 : 82 })
         .toBuffer();
       fs.mkdirSync(path.dirname(opt), { recursive: true });
       fs.writeFileSync(opt, buf);

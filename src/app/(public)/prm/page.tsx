@@ -4,6 +4,7 @@ import PageBanner from "@/components/page-banner";
 import Reveal from "@/components/reveal";
 import { getPrmList } from "@/lib/site-data";
 import { listMedia, uploadUrl } from "@/lib/db";
+import { uploadVariant } from "@/lib/img";
 
 export const dynamic = "force-dynamic";
 
@@ -52,7 +53,7 @@ export default function PrmPage() {
                       {d ? (
                         // eslint-disable-next-line @next/next/no-img-element
                         <img
-                          src={d.cover}
+                          src={uploadVariant(d.cover, 640)}
                           alt={p.nama}
                           loading="lazy"
                           className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"

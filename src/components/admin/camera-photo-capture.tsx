@@ -66,14 +66,20 @@ export default function CameraPhotoButton({
   async function capture() {
     const video = videoRef.current;
     if (!video || !video.videoWidth) return;
+    // Batasi hasil kamera ke sisi terpanjang 1920px + JPEG q0.85:
+    // file unggahan jauh lebih kecil (cepat di jaringan seluler) tapi tetap tajam.
+    const MAX_EDGE = 1920;
+    const vw = video.videoWidth;
+    const vh = video.videoHeight;
+    const scale = Math.min(1, MAX_EDGE / Math.max(vw, vh));
     const canvas = document.createElement("canvas");
-    canvas.width = video.videoWidth;
-    canvas.height = video.videoHeight;
+    canvas.width = Math.round(vw * scale);
+    canvas.height = Math.round(vh * scale);
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
-    ctx.drawImage(video, 0, 0);
+    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
     const blob = await new Promise<Blob | null>((res) =>
-      canvas.toBlob(res, "image/jpeg", 0.9),
+      canvas.toBlob(res, "image/jpeg", 0.85),
     );
     if (blob) {
       onCapture(

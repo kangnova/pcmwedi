@@ -4,7 +4,8 @@ import { useState, type ChangeEvent } from "react";
 import { useRouter } from "next/navigation";
 import RichTextEditor from "@/components/admin/rich-text-editor";
 import { postBodyHtml, parseKhutbah, khutbahSectionHtml } from "@/lib/post-html";
-import { todayISO, toISO } from "@/lib/tanggal";
+import { todayISO, toISO, nowISO, toLocalDateTime } from "@/lib/tanggal";
+import { uploadVariant } from "@/lib/img";
 
 export type PostItem = {
   id: number;
@@ -17,6 +18,7 @@ export type PostItem = {
   isi: string; // kolom mentah: JSON array (lama) ATAU HTML (baru)
   populer: number;
   file: string | null;
+  publish_at: string;
 };
 
 const TYPE_LABEL: Record<string, string> = {
@@ -60,6 +62,7 @@ export default function PostsEditor({
   const [temaTarawih, setTemaTarawih] = useState("");
   const [temaSubuh, setTemaSubuh] = useState("");
   const [populer, setPopuler] = useState("0");
+  const [publishAt, setPublishAt] = useState("");
   const [file, setFile] = useState("");
   const [fileBusy, setFileBusy] = useState(false);
   const [fileMsg, setFileMsg] = useState<{ ok: boolean; text: string } | null>(null);
@@ -79,6 +82,7 @@ export default function PostsEditor({
     setRingkasan(p.ringkasan);
     setPopuler(String(p.populer ?? 0));
     setFile(p.file ?? "");
+    setPublishAt(toLocalDateTime(p.publish_at ?? ""));
     if (isDuaBagian) {
       const sections = parseKhutbah(p.isi);
       setIsiHtml(khutbahSectionHtml(sections[0]?.isi));
@@ -108,6 +112,7 @@ export default function PostsEditor({
     setTemaSubuh("");
     setPopuler("0");
     setFile("");
+    setPublishAt("");
     setMsg(null);
   }
 
@@ -205,6 +210,7 @@ export default function PostsEditor({
         isi,
         populer: Number(populer) || 0,
         file: file.trim() || null,
+        publish_at: publishAt,
       }),
     });
     const data = await res.json().catch(() => null);
@@ -259,7 +265,14 @@ export default function PostsEditor({
                   <td className="max-w-md px-4 py-3 font-semibold text-brand-deeper">
                     {p.judul}
                   </td>
-                  <td className="px-4 py-3 text-zinc-500">{p.tanggal}</td>
+                  <td className="px-4 py-3 text-zinc-500">
+                    {p.tanggal}
+                    {p.publish_at && toLocalDateTime(p.publish_at) > nowISO() && (
+                      <span className="ml-2 inline-block rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-amber-700">
+                        ⏳ Terjadwal {p.publish_at.replace("T", " ")} WIB
+                      </span>
+                    )}
+                  </td>
                   <td className="space-x-3 px-4 py-3 text-right">
                     <button
                       type="button"
@@ -365,6 +378,25 @@ export default function PostsEditor({
             </div>
           </div>
 
+          <div>
+            <label className="mb-1 block text-xs font-semibold text-zinc-500">
+              Jadwal tayang (opsional) — tanggal & jam (WIB)
+            </label>
+            <input
+              type="datetime-local"
+              step={60}
+              value={publishAt}
+              onChange={(e) => setPublishAt(e.target.value)}
+              className="w-full rounded-xl border border-zinc-200 px-3 py-2.5 text-sm outline-none focus:border-brand sm:max-w-[260px]"
+            />
+            <p className="mt-1 text-xs text-zinc-400">
+              Kosongkan = langsung tayang. Waktu ke depan = postingan
+              disembunyikan dari halaman publik sampai jam tersebut tiba
+              (otomatis muncul, tanpa perlu simpan ulang). Contoh khutbah Jumat:
+              tayang Kamis 15:00 (waktu ashar).
+            </p>
+          </div>
+
           {isDuaBagian && (
             <div>
               <label className="mb-1 block text-xs font-semibold text-zinc-500">
@@ -386,7 +418,7 @@ export default function PostsEditor({
               <div className="mb-2 flex items-center gap-3">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src={gambar}
+                  src={uploadVariant(gambar, 640)}
                   alt="Sampul"
                   className="h-16 w-24 shrink-0 rounded-lg border border-zinc-200 bg-white object-cover"
                 />

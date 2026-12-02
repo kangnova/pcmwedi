@@ -92,6 +92,20 @@ if (!postCols.some((c) => c.name === "likes")) {
   db.exec("ALTER TABLE posts ADD COLUMN likes INTEGER NOT NULL DEFAULT 0");
 }
 
+// Migrasi: jadwal tayang (publish_at ISO "YYYY-MM-DD", kosong = tayang langsung).
+if (!postCols.some((c) => c.name === "publish_at")) {
+  db.exec("ALTER TABLE posts ADD COLUMN publish_at TEXT NOT NULL DEFAULT ''");
+}
+
+// Waktu sekarang menurut zona WIB (server bisa UTC), format "YYYY-MM-DDTHH:MM".
+// Dipakai untuk menyembunyikan postingan yang dijadwalkan tayang di masa depan.
+function sekarangWIB(): string {
+  return new Date()
+    .toLocaleString("sv-SE", { timeZone: "Asia/Jakarta" })
+    .replace(" ", "T")
+    .slice(0, 16);
+}
+
 // ── Tipe ────────────────────────────────────────────────
 export type ContentRow = {
   id: number;
@@ -124,6 +138,7 @@ export type PostRow = {
   copies: number;
   likes: number;
   sort: number;
+  publish_at: string;
 };
 
 // ── Helper konten ───────────────────────────────────────
@@ -180,11 +195,19 @@ export function getContentById(id: number): ContentRow | undefined {
 }
 
 // ── Helper postingan ────────────────────────────────────
+// Hanya untuk publik: sembunyikan postingan yang dijadwalkan tayang di masa depan
+// (publish_at kosong = tayang langsung). Nilai boleh tanggal saja "YYYY-MM-DD"
+// (tayang mulai 00:00 hari itu) atau tanggal+jam "YYYY-MM-DDTHH:MM" (jam WIB).
+const JADWAL_TAYANG =
+  "(publish_at = '' OR replace(substr(publish_at, 1, 16), ' ', 'T') <= ?)";
+
 export function getPosts(type?: string, status?: string): PostRow[] {
   if (type && status) {
     return db
-      .prepare("SELECT * FROM posts WHERE type = ? AND status = ? ORDER BY sort ASC, id DESC")
-      .all(type, status) as PostRow[];
+      .prepare(
+        `SELECT * FROM posts WHERE type = ? AND status = ? AND ${JADWAL_TAYANG} ORDER BY sort ASC, id DESC`,
+      )
+      .all(type, status, sekarangWIB()) as PostRow[];
   }
   if (type) {
     return db
@@ -193,8 +216,10 @@ export function getPosts(type?: string, status?: string): PostRow[] {
   }
   if (status) {
     return db
-      .prepare("SELECT * FROM posts WHERE status = ? ORDER BY type, sort ASC, id DESC")
-      .all(status) as PostRow[];
+      .prepare(
+        `SELECT * FROM posts WHERE status = ? AND ${JADWAL_TAYANG} ORDER BY type, sort ASC, id DESC`,
+      )
+      .all(status, sekarangWIB()) as PostRow[];
   }
   return db.prepare("SELECT * FROM posts ORDER BY type, sort ASC").all() as PostRow[];
 }
@@ -206,8 +231,10 @@ export function getPostBySlug(
 ): PostRow | undefined {
   if (status) {
     return db
-      .prepare("SELECT * FROM posts WHERE type = ? AND slug = ? AND status = ?")
-      .get(type, slug, status) as PostRow | undefined;
+      .prepare(
+        `SELECT * FROM posts WHERE type = ? AND slug = ? AND status = ? AND ${JADWAL_TAYANG}`,
+      )
+      .get(type, slug, status, sekarangWIB()) as PostRow | undefined;
   }
   return db
     .prepare("SELECT * FROM posts WHERE type = ? AND slug = ?")
@@ -231,6 +258,7 @@ export function upsertPost(row: {
   status?: string;
   unit_slug?: string | null;
   pengirim?: string | null;
+  publish_at?: string;
 }): PostRow {
   const isiValue = typeof row.isi === "string" ? row.isi : JSON.stringify(row.isi ?? []);
   if (row.id) {
@@ -240,8 +268,9 @@ export function upsertPost(row: {
     const status = row.status ?? existing?.status ?? "approved";
     const unitSlug = row.unit_slug !== undefined ? row.unit_slug : (existing?.unit_slug ?? null);
     const pengirim = row.pengirim !== undefined ? row.pengirim : (existing?.pengirim ?? null);
+    const publishAt = row.publish_at !== undefined ? row.publish_at : (existing?.publish_at ?? "");
     db.prepare(
-      "UPDATE posts SET judul = ?, tanggal = ?, kategori = ?, penulis = ?, gambar = ?, ringkasan = ?, isi = ?, populer = ?, file = ?, status = ?, unit_slug = ?, pengirim = ?, updated_at = datetime('now') WHERE id = ?",
+      "UPDATE posts SET judul = ?, tanggal = ?, kategori = ?, penulis = ?, gambar = ?, ringkasan = ?, isi = ?, populer = ?, file = ?, status = ?, unit_slug = ?, pengirim = ?, publish_at = ?, updated_at = datetime('now') WHERE id = ?",
     ).run(
       row.judul,
       row.tanggal ?? "",
@@ -255,13 +284,14 @@ export function upsertPost(row: {
       status,
       unitSlug,
       pengirim,
+      publishAt,
       row.id,
     );
     return db.prepare("SELECT * FROM posts WHERE id = ?").get(row.id) as PostRow;
   }
   const info = db
     .prepare(
-      "INSERT INTO posts (type, slug, judul, tanggal, kategori, penulis, gambar, ringkasan, isi, populer, sort, file, status, unit_slug, pengirim) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+      "INSERT INTO posts (type, slug, judul, tanggal, kategori, penulis, gambar, ringkasan, isi, populer, sort, file, status, unit_slug, pengirim, publish_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
     )
     .run(
       row.type,
@@ -279,6 +309,7 @@ export function upsertPost(row: {
       row.status ?? "approved",
       row.unit_slug ?? null,
       row.pengirim ?? null,
+      row.publish_at ?? "",
     );
   return db
     .prepare("SELECT * FROM posts WHERE id = ?")

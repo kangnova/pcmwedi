@@ -6,6 +6,7 @@ import { parseKhutbah, khutbahSectionHtml } from "@/lib/post-html";
 import { formatTanggal } from "@/lib/tanggal";
 import PostStats from "@/components/post-stats";
 import ArticleJsonLd from "@/components/article-jsonld";
+import { uploadVariant } from "@/lib/img";
 
 export const dynamic = "force-dynamic";
 
@@ -71,7 +72,7 @@ export default async function KhutbahDetail({
       <section className="bg-cream py-14 md:py-20">
         <article className="mx-auto max-w-3xl px-6">
           <img
-            src={k.gambar}
+            src={uploadVariant(k.gambar, 1280)}
             alt={k.judul}
             className="aspect-[16/10] w-full rounded-2xl object-cover shadow-lg"
           />

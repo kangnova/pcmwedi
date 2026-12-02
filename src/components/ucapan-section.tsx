@@ -1,5 +1,6 @@
 import { listUcapan } from "@/lib/db";
 import Reveal from "@/components/reveal";
+import { uploadVariant } from "@/lib/img";
 
 // Bagian "Ucapan & Pengumuman" pada beranda. Konten dipisah jadi dua kelompok
 // berdasarkan jenis-nya, dan judul kelompok hanya tampil bila kelompok itu ada:
@@ -14,7 +15,7 @@ function Card({ u }: { u: { id: number; judul: string; subjudul: string; tema: s
         <div className="bg-brand-mist/60">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src={u.gambar}
+            src={uploadVariant(u.gambar, 960)}
             alt={u.judul}
             className="mx-auto max-h-[480px] w-full object-contain"
           />

@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import FittedPhoto from "@/components/fitted-photo";
+import { uploadVariant } from "@/lib/img";
 
 export type LazismuPhoto = {
   src: string;
@@ -51,12 +53,14 @@ export default function LazismuGallery({ photos }: { photos: LazismuPhoto[] }) {
                 className="h-full w-full object-cover"
               />
             ) : (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
+              <FittedPhoto
                 src={p.src}
                 alt={p.alt}
-                loading="lazy"
-                className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
+                i={i}
+                backdrop="blur"
+                w={640}
+                blurW={320}
+                className="h-full w-full"
               />
             )}
             <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-lazismu-deeper/90 via-lazismu-deeper/40 to-transparent p-3 pt-10">
@@ -112,7 +116,7 @@ export default function LazismuGallery({ photos }: { photos: LazismuPhoto[] }) {
             </button>
 
             <div
-              className="flex max-h-[80vh] max-w-full items-center justify-center"
+              className="flex min-h-0 max-h-[80vh] max-w-full items-center justify-center"
               onClick={(e) => e.stopPropagation()}
             >
               {photos[active].type === "video" ? (
@@ -125,9 +129,9 @@ export default function LazismuGallery({ photos }: { photos: LazismuPhoto[] }) {
               ) : (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
-                  src={photos[active].src}
+                  src={uploadVariant(photos[active].src, 1280)}
                   alt={photos[active].alt}
-                  className="max-h-[80vh] max-w-full rounded-2xl object-contain shadow-2xl"
+                  className="max-h-[72vh] w-auto max-w-[1000px] rounded-xl object-contain drop-shadow-2xl"
                 />
               )}
             </div>

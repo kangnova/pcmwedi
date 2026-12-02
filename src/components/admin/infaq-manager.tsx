@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { uploadVariant } from "@/lib/img";
 
 export type InfaqItem = {
   id: number;
@@ -276,7 +277,7 @@ export default function InfaqManager({ items }: { items: InfaqItem[] }) {
                 {qris ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
-                    src={qris}
+                    src={uploadVariant(qris, 640)}
                     alt="QRIS"
                     className="h-24 w-24 shrink-0 rounded-xl border border-zinc-200 object-contain"
                   />

@@ -3,9 +3,10 @@ import fs from "node:fs";
 import path from "node:path";
 import { getUser } from "@/lib/auth";
 import { uploadsDir } from "@/lib/db";
+import { optimizeImageUpload } from "@/lib/upload-opt";
 
 const ALLOWED = [".png", ".jpg", ".jpeg", ".webp", ".svg"];
-const MAX_SIZE = 10 * 1024 * 1024; // 10MB
+const MAX_SIZE = 15 * 1024 * 1024; // 15MB (dikompres setelah diterima)
 
 function sanitize(name: string): string {
   const base = path.basename(name).replace(/[^a-zA-Z0-9._-]/g, "-");
@@ -51,8 +52,18 @@ export async function POST(req: Request) {
     name = `${Date.now()}-${name}`;
   }
 
-  const buf = Buffer.from(await file.arrayBuffer());
-  fs.writeFileSync(path.join(dir, name), buf);
+  const raw = Buffer.from(await file.arrayBuffer());
+  if (ext === ".svg") {
+    fs.writeFileSync(path.join(dir, name), raw);
+    return NextResponse.json({ ok: true, path: `/api/uploads/covers/${name}` });
+  }
+  const opt = await optimizeImageUpload(raw, { maxEdge: 1600 });
+  if (opt) {
+    name = name.replace(/\.[^.]+$/, opt.ext);
+    fs.writeFileSync(path.join(dir, name), opt.buffer);
+  } else {
+    fs.writeFileSync(path.join(dir, name), raw);
+  }
 
   return NextResponse.json({ ok: true, path: `/api/uploads/covers/${name}` });
 }

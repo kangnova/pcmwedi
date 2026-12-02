@@ -35,6 +35,7 @@ export default async function PostsEditorPage({
     isi: p.isi,
     populer: p.populer,
     file: p.file,
+    publish_at: p.publish_at,
   }));
 
   const categories = getCategories(type).map((c) => c.name);

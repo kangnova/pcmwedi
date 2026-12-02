@@ -41,6 +41,24 @@ export function todayISO(): string {
   return `${y}-${m}-${day}`;
 }
 
+// Waktu sekarang (lokal browser) sebagai "YYYY-MM-DDTHH:MM", untuk membandingkan
+// jadwal tayang (publish_at) yang menyimpan tanggal + jam.
+export function nowISO(): string {
+  const d = new Date();
+  const hh = String(d.getHours()).padStart(2, "0");
+  const mm = String(d.getMinutes()).padStart(2, "0");
+  return `${todayISO()}T${hh}:${mm}`;
+}
+
+// "2026-12-03T15:00" -> "2026-12-03T15:00"; "2026-12-03" -> "2026-12-03T00:00".
+// Dipakai agar nilai lama (tanggal saja) tetap valid di input datetime-local.
+export function toLocalDateTime(value: string): string {
+  const s = (value ?? "").trim();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return `${s}T00:00`;
+  if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(s)) return s.slice(0, 16);
+  return "";
+}
+
 // Ubah nilai lama (ISO atau "18 November 2026") ke ISO, untuk isi input date.
 // Gagal parse -> string kosong.
 export function toISO(value: string): string {

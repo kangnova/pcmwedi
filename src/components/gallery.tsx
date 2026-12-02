@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import Reveal from "@/components/reveal";
 import type { Album, AlbumPhoto } from "@/lib/album";
+import { uploadVariant } from "@/lib/img";
+import FittedPhoto from "@/components/fitted-photo";
 
 // Grid selalu 4 kolom x 2 baris = 8 album per halaman.
 // Album ke-9 dan seterusnya diakses lewat paginasi, bukan carousel.
@@ -12,22 +14,26 @@ const PAGE_SIZE = 8;
 function Cover({ photo, alt, i }: { photo: AlbumPhoto; alt: string; i: number }) {
   if (photo.type === "video") {
     return (
-      <video
-        src={photo.src}
-        muted
-        playsInline
-        preload="metadata"
-        className="h-full w-full object-cover"
-      />
+      <div className="relative h-full w-full overflow-hidden bg-brand-deeper">
+        <video
+          src={photo.src}
+          muted
+          playsInline
+          preload="metadata"
+          className="h-full w-full object-contain"
+        />
+      </div>
     );
   }
   return (
-    <img
+    <FittedPhoto
       src={photo.src}
       alt={alt}
-      loading="lazy"
-      className={`h-full w-full object-cover ${i % 2 ? "kenburns-b" : "kenburns-a"}`}
-      style={{ animationDelay: `${-i * 4}s` }}
+      i={i}
+      backdrop="blur"
+      w={640}
+      blurW={320}
+      className="h-full w-full"
     />
   );
 }
@@ -51,7 +57,7 @@ function AlbumCard({
     >
       <div className="relative aspect-[4/3] overflow-hidden rounded-2xl shadow-sm ring-1 ring-zinc-100">
         {cover && (
-          <div className="absolute inset-0 transition-transform duration-700 ease-out group-hover:scale-110">
+          <div className="absolute inset-0">
             <Cover photo={cover} alt={a.title} i={i} />
           </div>
         )}
@@ -242,22 +248,26 @@ export default function Gallery({ albums }: { albums: Album[] }) {
           <div className="animate-marquee flex w-max gap-3 pr-3">
             {[...marqueePhotos, ...marqueePhotos].map((p, i) =>
               p.type === "video" ? (
-                <video
+                <div
                   key={`${p.src}-${i}`}
-                  src={p.src}
-                  muted
-                  playsInline
-                  preload="metadata"
-                  className="h-40 w-auto rounded-2xl object-cover shadow-sm md:h-52"
-                />
+                  className="relative h-40 w-56 shrink-0 overflow-hidden rounded-2xl bg-brand-deeper shadow-sm md:h-52 md:w-72"
+                >
+                  <video
+                    src={p.src}
+                    muted
+                    playsInline
+                    preload="metadata"
+                    className="h-full w-full object-contain"
+                  />
+                </div>
               ) : (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
+                <FittedPhoto
                   key={`${p.src}-${i}`}
                   src={p.src}
                   alt={p.alt}
-                  loading="lazy"
-                  className="h-40 w-auto rounded-2xl object-cover shadow-sm md:h-52"
+                  i={i}
+                  w={480}
+                  className="h-40 w-56 shrink-0 rounded-2xl shadow-sm md:h-52 md:w-72"
                 />
               ),
             )}
@@ -328,7 +338,7 @@ export default function Gallery({ albums }: { albums: Album[] }) {
             </div>
 
             <div
-              className="relative flex flex-1 items-center justify-center px-12 md:px-20"
+              className="relative flex min-h-0 flex-1 items-center justify-center px-12 md:px-20"
               onClick={(e) => e.stopPropagation()}
             >
               <button
@@ -352,7 +362,7 @@ export default function Gallery({ albums }: { albums: Album[] }) {
 
               <div
                 key={idx}
-                className="animate-photo-in flex h-full w-full cursor-pointer items-center justify-center"
+                className="animate-photo-in relative flex h-full min-h-0 w-full cursor-pointer items-center justify-center"
                 onClick={() => setIdx((i) => (i + 1) % count)}
               >
                 {active.photos[idx].type === "video" ? (
@@ -360,13 +370,14 @@ export default function Gallery({ albums }: { albums: Album[] }) {
                     src={active.photos[idx].src}
                     controls
                     autoPlay
-                    className="max-h-full max-w-full rounded-2xl shadow-2xl"
+                    className="relative max-h-full max-w-full rounded-2xl shadow-2xl"
                   />
                 ) : (
+                  // eslint-disable-next-line @next/next/no-img-element
                   <img
-                    src={active.photos[idx].src}
+                    src={uploadVariant(active.photos[idx].src, 1280)}
                     alt={active.photos[idx].alt}
-                    className="kenburns-soft max-h-full max-w-full rounded-2xl object-contain shadow-2xl"
+                    className="relative h-auto max-h-[72vh] w-auto max-w-[1000px] rounded-xl object-contain drop-shadow-2xl"
                   />
                 )}
               </div>
@@ -421,8 +432,9 @@ export default function Gallery({ albums }: { albums: Album[] }) {
                       />
                     ) : (
                       <img
-                        src={p.src}
+                        src={uploadVariant(p.src, 160)}
                         alt=""
+                        loading="lazy"
                         className="h-14 w-20 object-cover md:h-16 md:w-24"
                       />
                     )}

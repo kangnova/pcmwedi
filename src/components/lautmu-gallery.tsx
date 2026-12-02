@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from "react";
 import Reveal from "@/components/reveal";
+import FittedPhoto from "@/components/fitted-photo";
+import { uploadVariant } from "@/lib/img";
 
 export type LautmuDok = {
   id: number;
@@ -117,18 +119,15 @@ export default function LautmuGallery({
                   className="group block w-full text-left"
                 >
                   <div className="relative aspect-[4/3] overflow-hidden rounded-2xl shadow-sm ring-1 ring-lautmu-soft">
-                    <div className="absolute inset-0 transition-transform duration-700 ease-out group-hover:scale-110">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={cover.src}
-                        alt={cover.alt}
-                        loading="lazy"
-                        className={`h-full w-full object-cover ${
-                          i % 2 ? "kenburns-b" : "kenburns-a"
-                        }`}
-                        style={{ animationDelay: `${-i * 4}s` }}
-                      />
-                    </div>
+                    <FittedPhoto
+                      src={cover.src}
+                      alt={cover.alt}
+                      i={i}
+                      backdrop="blur"
+                      w={640}
+                      blurW={320}
+                      className="h-full w-full"
+                    />
                     <div className="absolute inset-0 bg-gradient-to-t from-lautmu-deeper/90 via-lautmu-deeper/15 to-transparent" />
                     <span className="absolute right-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-white/90 px-2.5 py-1 text-[11px] font-bold text-lautmu-deeper backdrop-blur">
                       {a.photos.length} foto
@@ -159,13 +158,13 @@ export default function LautmuGallery({
             style={{ animationDuration: "22s" }}
           >
             {[...marqueePhotos, ...marqueePhotos].map((p, i) => (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
+              <FittedPhoto
                 key={`${p.src}-${i}`}
                 src={p.src}
                 alt={p.alt}
-                loading="lazy"
-                className="h-40 w-auto rounded-2xl object-cover shadow-sm md:h-52"
+                i={i}
+                w={480}
+                className="h-40 w-56 shrink-0 rounded-2xl shadow-sm md:h-52 md:w-72"
               />
             ))}
           </div>
@@ -235,7 +234,7 @@ export default function LautmuGallery({
             </div>
 
             <div
-              className="relative flex flex-1 items-center justify-center px-12 md:px-20"
+              className="relative flex min-h-0 flex-1 items-center justify-center px-12 md:px-20"
               onClick={(e) => e.stopPropagation()}
             >
               <button
@@ -259,14 +258,14 @@ export default function LautmuGallery({
 
               <div
                 key={idx}
-                className="animate-photo-in flex h-full w-full cursor-pointer items-center justify-center"
+                className="animate-photo-in flex h-full min-h-0 w-full cursor-pointer items-center justify-center"
                 onClick={() => setIdx((i) => (i + 1) % count)}
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src={active.photos[idx].src}
+                  src={uploadVariant(active.photos[idx].src, 1280)}
                   alt={active.photos[idx].alt}
-                  className="kenburns-soft max-h-full max-w-full rounded-2xl object-contain shadow-2xl"
+                  className="relative h-auto max-h-[72vh] w-auto max-w-[1000px] rounded-xl object-contain drop-shadow-2xl"
                 />
               </div>
 
@@ -312,8 +311,9 @@ export default function LautmuGallery({
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
-                      src={p.src}
+                      src={uploadVariant(p.src, 160)}
                       alt=""
+                      loading="lazy"
                       className="h-14 w-20 object-cover md:h-16 md:w-24"
                     />
                   </button>

@@ -4,6 +4,7 @@ import LautmuForm from "@/components/lautmu-form";
 import LautmuGallery from "@/components/lautmu-gallery";
 import { CALL_CENTER, EMERGENCY_PHONE, WA_PESAN_UMUM, waLink } from "@/lib/lautmu";
 import { listJadwalPublik, listDokumentasi, getLautmuKonten } from "@/lib/db";
+import { uploadVariant } from "@/lib/img";
 
 export const metadata: Metadata = {
   title: "LAUTMU 1912 — Layanan Umat Muhammadiyah Wedi",
@@ -244,7 +245,7 @@ export default function LautmuPage() {
                   <a href={f.src} target="_blank" rel="noopener noreferrer">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
-                      src={f.src}
+                      src={uploadVariant(f.src, 960)}
                       alt={f.alt}
                       className="aspect-[4/3] w-full rounded-2xl object-cover shadow-sm transition-transform hover:scale-[1.02]"
                     />
@@ -294,7 +295,7 @@ export default function LautmuPage() {
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
-                    src={brosur.gambar}
+                    src={uploadVariant(brosur.gambar, 960)}
                     alt="Brosur LAUTMU Wedi"
                     className="mx-auto h-auto max-h-[420px] w-auto object-contain"
                   />
@@ -449,7 +450,7 @@ export default function LautmuPage() {
               <div className="rounded-3xl border border-lautmu-soft bg-white p-6 shadow-sm">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src={dukung.qris}
+                  src={uploadVariant(dukung.qris, 640)}
                   alt="QRIS Infak & Donasi LAUTMU Wedi"
                   className="mx-auto h-auto w-64 rounded-xl object-contain"
                 />

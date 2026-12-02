@@ -4,9 +4,10 @@ import path from "node:path";
 import { randomBytes } from "node:crypto";
 import { getUser, canManageLautmu } from "@/lib/auth";
 import { uploadsDir } from "@/lib/db";
+import { optimizeImageUpload } from "@/lib/upload-opt";
 
 const ALLOWED = [".png", ".jpg", ".jpeg", ".webp"];
-const MAX_SIZE = 5 * 1024 * 1024; // 5MB
+const MAX_SIZE = 12 * 1024 * 1024; // 12MB (dikompres setelah diterima)
 
 export async function POST(req: Request) {
   const user = await getUser();
@@ -42,9 +43,10 @@ export async function POST(req: Request) {
   const dir = path.join(uploadsDir, "lautmu", "konten");
   fs.mkdirSync(dir, { recursive: true });
 
-  const name = `${Date.now()}-${randomBytes(4).toString("hex")}${ext}`;
-  const buf = Buffer.from(await file.arrayBuffer());
-  fs.writeFileSync(path.join(dir, name), buf);
+  const raw = Buffer.from(await file.arrayBuffer());
+  const opt = await optimizeImageUpload(raw, { maxEdge: 1920 });
+  const name = `${Date.now()}-${randomBytes(4).toString("hex")}${opt ? opt.ext : ext}`;
+  fs.writeFileSync(path.join(dir, name), opt ? opt.buffer : raw);
 
   return NextResponse.json({ ok: true, path: `/api/uploads/lautmu/konten/${name}` });
 }

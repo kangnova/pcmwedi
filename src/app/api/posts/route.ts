@@ -148,6 +148,7 @@ export async function POST(req: Request) {
           pengirim: getUnitName(user.majelis_slug),
         }
       : {}),
+    publish_at: typeof body.publish_at === "string" ? body.publish_at.trim() : "",
   });
   return NextResponse.json({ ok: true, data: row });
 }

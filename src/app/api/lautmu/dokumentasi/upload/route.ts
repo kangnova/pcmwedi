@@ -4,9 +4,10 @@ import path from "node:path";
 import { randomBytes } from "node:crypto";
 import { getUser, canManageLautmu } from "@/lib/auth";
 import { uploadsDir } from "@/lib/db";
+import { optimizeImageUpload } from "@/lib/upload-opt";
 
 const ALLOWED = [".png", ".jpg", ".jpeg", ".webp"];
-const MAX_SIZE = 5 * 1024 * 1024; // 5MB
+const MAX_SIZE = 15 * 1024 * 1024; // 15MB (dikompres setelah diterima)
 
 export async function POST(req: Request) {
   const user = await getUser();
@@ -47,9 +48,11 @@ export async function POST(req: Request) {
         { status: 400 },
       );
     }
-    const name = `${Date.now()}-${randomBytes(4).toString("hex")}${ext}`;
-    const buf = Buffer.from(await file.arrayBuffer());
-    fs.writeFileSync(path.join(dir, name), buf);
+    const raw = Buffer.from(await file.arrayBuffer());
+    const opt = await optimizeImageUpload(raw, { maxEdge: 2400 });
+    const finalExt = opt ? opt.ext : ext;
+    const name = `${Date.now()}-${randomBytes(4).toString("hex")}${finalExt}`;
+    fs.writeFileSync(path.join(dir, name), opt ? opt.buffer : raw);
     paths.push(`/api/uploads/lautmu/${name}`);
   }
 

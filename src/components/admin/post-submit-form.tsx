@@ -4,6 +4,7 @@ import { useState, type ChangeEvent } from "react";
 import { useRouter } from "next/navigation";
 import RichTextEditor from "@/components/admin/rich-text-editor";
 import { todayISO } from "@/lib/tanggal";
+import { uploadVariant } from "@/lib/img";
 
 const TYPES = [
   { value: "berita", label: "Berita" },
@@ -214,7 +215,7 @@ export default function PostSubmitForm({
           <div className="mb-2 flex items-center gap-3">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src={gambar}
+              src={uploadVariant(gambar, 640)}
               alt="Sampul"
               className="h-16 w-24 shrink-0 rounded-lg border border-zinc-200 bg-white object-cover"
             />

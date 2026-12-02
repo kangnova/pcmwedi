@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { uploadVariant } from "@/lib/img";
 
 export default function PostCard({
   href,
@@ -33,7 +34,7 @@ export default function PostCard({
       {fullCover ? (
         <div className="relative aspect-[16/10] overflow-hidden">
           <img
-            src={gambar}
+            src={uploadVariant(gambar, 640)}
             alt={title}
             loading="lazy"
             className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
@@ -60,7 +61,7 @@ export default function PostCard({
           )}
           {gambar ? (
             <img
-              src={gambar}
+              src={uploadVariant(gambar, 640)}
               alt={title}
               loading="lazy"
               className="relative h-20 w-auto max-w-[75%] object-contain drop-shadow-lg"

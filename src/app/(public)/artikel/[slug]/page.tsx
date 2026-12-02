@@ -7,6 +7,7 @@ import { coverMode } from "@/lib/cover";
 import { formatTanggal } from "@/lib/tanggal";
 import PostStats from "@/components/post-stats";
 import ArticleJsonLd from "@/components/article-jsonld";
+import { uploadVariant } from "@/lib/img";
 
 export const dynamic = "force-dynamic";
 
@@ -73,7 +74,7 @@ export default async function ArtikelDetail({
           {post.gambar ? (
             mode === "cover" ? (
               <img
-                src={post.gambar}
+                src={uploadVariant(post.gambar, 1280)}
                 alt={post.judul}
                 className="aspect-[16/10] w-full rounded-2xl object-cover shadow-lg"
               />
@@ -81,7 +82,7 @@ export default async function ArtikelDetail({
               <div className="relative flex justify-center overflow-hidden rounded-2xl bg-gradient-to-br from-brand-deeper via-brand-dark to-brand py-8">
                 <div className="absolute inset-0 pattern-stars-light opacity-70" />
                 <img
-                  src={post.gambar}
+                  src={uploadVariant(post.gambar, 1280)}
                   alt={post.judul}
                   className="relative h-36 w-auto max-w-[75%] object-contain drop-shadow-lg"
                 />

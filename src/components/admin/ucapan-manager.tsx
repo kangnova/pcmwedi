@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { uploadVariant } from "@/lib/img";
 
 export type UcapanItem = {
   id: number;
@@ -255,7 +256,7 @@ export default function UcapanManager({ items }: { items: UcapanItem[] }) {
               {gambar ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
-                  src={gambar}
+                  src={uploadVariant(gambar, 640)}
                   alt="Pratinjau"
                   className="h-24 w-40 shrink-0 rounded-xl border border-zinc-200 object-contain"
                 />

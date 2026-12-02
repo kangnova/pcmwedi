@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { uploadVariant } from "@/lib/img";
 
 export type MediaItem = {
   id: number;
@@ -67,7 +68,7 @@ export default function MediaManager({ items }: { items: MediaItem[] }) {
               >
                 {m.type === "video" ? (
                   <video
-                    src={m.url}
+                    src={uploadVariant(m.url, 640)}
                     controls
                     preload="metadata"
                     className="aspect-[4/3] w-full object-cover"
@@ -75,7 +76,7 @@ export default function MediaManager({ items }: { items: MediaItem[] }) {
                 ) : (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
-                    src={m.url}
+                    src={uploadVariant(m.url, 640)}
                     alt={m.caption ?? eventName}
                     className="aspect-[4/3] w-full object-cover"
                   />

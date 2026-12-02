@@ -7,6 +7,7 @@ import { pipeline } from "node:stream/promises";
 import type { ReadableStream as NodeWebStream } from "node:stream/web";
 import { getUser } from "@/lib/auth";
 import { uploadsDir, createMedia } from "@/lib/db";
+import { optimizeImageUpload, isOptimizableImage } from "@/lib/upload-opt";
 
 // Batas ukuran file (video rekaman bisa besar, jadi dinaikkan)
 const MAX_SIZE = 200 * 1024 * 1024; // 200MB
@@ -80,15 +81,28 @@ export async function POST(req: Request) {
   for (let i = 0; i < files.length; i++) {
     const file = files[i];
     const type = file.type.startsWith("video/") ? "video" : "photo";
-    const ext =
+    const origExt =
       path.extname(file.name).toLowerCase() || (type === "video" ? ".mp4" : ".jpg");
-    const name = `${Date.now()}-${i}-${randomBytes(4).toString("hex")}${ext}`;
+    let name = `${Date.now()}-${i}-${randomBytes(4).toString("hex")}${origExt}`;
 
-    // Streaming tulis ke disk (tidak memuat seluruh file ke memori)
-    await pipeline(
-      Readable.fromWeb(file.stream() as unknown as NodeWebStream),
-      fs.createWriteStream(path.join(dir, name)),
-    );
+    if (type === "photo" && isOptimizableImage(file.type)) {
+      // Foto (termasuk hasil kamera): kompres dulu (maks 2400px, JPEG q85)
+      // supaya disk tidak menyimpan file 3–4MB per foto.
+      const raw = Buffer.from(await file.arrayBuffer());
+      const opt = await optimizeImageUpload(raw, { maxEdge: 2400 });
+      if (opt) {
+        name = `${Date.now()}-${i}-${randomBytes(4).toString("hex")}${opt.ext}`;
+        fs.writeFileSync(path.join(dir, name), opt.buffer);
+      } else {
+        fs.writeFileSync(path.join(dir, name), raw);
+      }
+    } else {
+      // Video: streaming tulis ke disk (tidak memuat seluruh file ke memori)
+      await pipeline(
+        Readable.fromWeb(file.stream() as unknown as NodeWebStream),
+        fs.createWriteStream(path.join(dir, name)),
+      );
+    }
 
     const rel = `/uploads/${majelisSlug}${eventSlug ? `/${eventSlug}` : ""}/${name}`;
     // Upload admin langsung lolos; upload unit menunggu verifikasi admin.
