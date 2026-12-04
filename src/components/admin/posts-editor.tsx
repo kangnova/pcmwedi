@@ -13,6 +13,7 @@ export type PostItem = {
   tanggal: string;
   kategori: string;
   penulis: string | null;
+  penulis_jabatan: string | null;
   gambar: string;
   ringkasan: string;
   isi: string; // kolom mentah: JSON array (lama) ATAU HTML (baru)
@@ -55,6 +56,7 @@ export default function PostsEditor({
   const [kategori, setKategori] = useState("");
   const [kategoriMode, setKategoriMode] = useState<"select" | "custom">("select");
   const [penulis, setPenulis] = useState("");
+  const [penulisJabatan, setPenulisJabatan] = useState("");
   const [gambar, setGambar] = useState("");
   const [ringkasan, setRingkasan] = useState("");
   const [isiHtml, setIsiHtml] = useState("");
@@ -78,6 +80,7 @@ export default function PostsEditor({
     setKategori(p.kategori);
     setKategoriMode(p.kategori && !categories.includes(p.kategori) ? "custom" : "select");
     setPenulis(p.penulis ?? "");
+    setPenulisJabatan(p.penulis_jabatan ?? "");
     setGambar(p.gambar);
     setRingkasan(p.ringkasan);
     setPopuler(String(p.populer ?? 0));
@@ -104,6 +107,7 @@ export default function PostsEditor({
     setKategori("");
     setKategoriMode("select");
     setPenulis("");
+    setPenulisJabatan("");
     setGambar("");
     setRingkasan("");
     setIsiHtml("");
@@ -205,6 +209,7 @@ export default function PostsEditor({
         tanggal,
         kategori: kategori.trim(),
         penulis: isDuaBagian ? penulis : null,
+        penulis_jabatan: isDuaBagian ? penulisJabatan.trim() || null : null,
         gambar,
         ringkasan,
         isi,
@@ -407,6 +412,24 @@ export default function PostsEditor({
                 onChange={(e) => setPenulis(e.target.value)}
                 className="w-full rounded-xl border border-zinc-200 px-3 py-2.5 text-sm outline-none focus:border-brand"
               />
+            </div>
+          )}
+
+          {isDuaBagian && (
+            <div>
+              <label className="mb-1 block text-xs font-semibold text-zinc-500">
+                Jabatan / institusi penulis (opsional)
+              </label>
+              <input
+                value={penulisJabatan}
+                onChange={(e) => setPenulisJabatan(e.target.value)}
+                placeholder="mis. Dosen FAI Universitas Muhammadiyah Klaten, Wakil Ketua Majelis Tabligh PDM Sukoharjo"
+                className="w-full rounded-xl border border-zinc-200 px-3 py-2.5 text-sm outline-none focus:border-brand"
+              />
+              <p className="mt-1 text-xs text-zinc-400">
+                Tampil di bawah nama penulis pada halaman khutbah/kultum dan
+                kartu daftar, supaya pembaca tahu siapa penulisnya.
+              </p>
             </div>
           )}
 

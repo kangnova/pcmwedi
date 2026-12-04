@@ -30,6 +30,7 @@ export default async function PostsEditorPage({
     tanggal: p.tanggal,
     kategori: p.kategori,
     penulis: p.penulis,
+    penulis_jabatan: p.penulis_jabatan,
     gambar: p.gambar,
     ringkasan: p.ringkasan,
     isi: p.isi,

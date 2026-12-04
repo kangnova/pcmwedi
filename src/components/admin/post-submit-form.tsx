@@ -24,6 +24,7 @@ export default function PostSubmitForm({
   const [tanggal, setTanggal] = useState(todayISO());
   const [kategori, setKategori] = useState("");
   const [penulis, setPenulis] = useState("");
+  const [penulisJabatan, setPenulisJabatan] = useState("");
   const [ringkasan, setRingkasan] = useState("");
   const [isiHtml, setIsiHtml] = useState("");
   const [isiHtml2, setIsiHtml2] = useState("");
@@ -94,6 +95,7 @@ export default function PostSubmitForm({
         tanggal,
         kategori: kategori.trim(),
         penulis: isTwoPart ? penulis.trim() : null,
+        penulis_jabatan: isTwoPart ? penulisJabatan.trim() || null : null,
         gambar,
         ringkasan,
         isi,
@@ -190,6 +192,15 @@ export default function PostSubmitForm({
           <input
             value={penulis}
             onChange={(e) => setPenulis(e.target.value)}
+            className="w-full rounded-xl border border-zinc-200 px-3 py-2.5 text-sm outline-none focus:border-brand"
+          />
+          <label className="mb-1 mt-3 block text-xs font-semibold text-zinc-500">
+            Jabatan / institusi penulis (opsional)
+          </label>
+          <input
+            value={penulisJabatan}
+            onChange={(e) => setPenulisJabatan(e.target.value)}
+            placeholder="mis. Dosen FAI UM Klaten, Wakil Ketua Majelis Tabligh PDM Sukoharjo"
             className="w-full rounded-xl border border-zinc-200 px-3 py-2.5 text-sm outline-none focus:border-brand"
           />
         </div>

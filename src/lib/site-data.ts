@@ -39,6 +39,7 @@ db.exec(`
     tanggal TEXT NOT NULL DEFAULT '',
     kategori TEXT NOT NULL DEFAULT '',
     penulis TEXT,
+    penulis_jabatan TEXT,
     gambar TEXT NOT NULL DEFAULT '',
     ringkasan TEXT NOT NULL DEFAULT '',
     isi TEXT NOT NULL DEFAULT '[]',
@@ -62,6 +63,12 @@ db.exec(`
 const postCols = db.prepare("PRAGMA table_info(posts)").all() as { name: string }[];
 if (!postCols.some((c) => c.name === "file")) {
   db.exec("ALTER TABLE posts ADD COLUMN file TEXT");
+}
+
+// Migrasi: jabatan/institusi penulis (mis. "Dosen FAI UM Klaten, Wakil Ketua
+// Majelis Tabligh PDM Sukoharjo") supaya pembaca tahu siapa penulisnya.
+if (!postCols.some((c) => c.name === "penulis_jabatan")) {
+  db.exec("ALTER TABLE posts ADD COLUMN penulis_jabatan TEXT");
 }
 
 // Migrasi: verifikasi postingan kiriman unit (status) + identitas pengirim.
@@ -125,6 +132,7 @@ export type PostRow = {
   tanggal: string;
   kategori: string;
   penulis: string | null;
+  penulis_jabatan: string | null;
   gambar: string;
   ringkasan: string;
   isi: string;
@@ -249,6 +257,7 @@ export function upsertPost(row: {
   tanggal?: string;
   kategori?: string;
   penulis?: string | null;
+  penulis_jabatan?: string | null;
   gambar?: string;
   ringkasan?: string;
   isi?: unknown;
@@ -268,14 +277,17 @@ export function upsertPost(row: {
     const status = row.status ?? existing?.status ?? "approved";
     const unitSlug = row.unit_slug !== undefined ? row.unit_slug : (existing?.unit_slug ?? null);
     const pengirim = row.pengirim !== undefined ? row.pengirim : (existing?.pengirim ?? null);
+    const jabatan =
+      row.penulis_jabatan !== undefined ? row.penulis_jabatan : (existing?.penulis_jabatan ?? null);
     const publishAt = row.publish_at !== undefined ? row.publish_at : (existing?.publish_at ?? "");
     db.prepare(
-      "UPDATE posts SET judul = ?, tanggal = ?, kategori = ?, penulis = ?, gambar = ?, ringkasan = ?, isi = ?, populer = ?, file = ?, status = ?, unit_slug = ?, pengirim = ?, publish_at = ?, updated_at = datetime('now') WHERE id = ?",
+      "UPDATE posts SET judul = ?, tanggal = ?, kategori = ?, penulis = ?, penulis_jabatan = ?, gambar = ?, ringkasan = ?, isi = ?, populer = ?, file = ?, status = ?, unit_slug = ?, pengirim = ?, publish_at = ?, updated_at = datetime('now') WHERE id = ?",
     ).run(
       row.judul,
       row.tanggal ?? "",
       row.kategori ?? "",
       row.penulis ?? null,
+      jabatan,
       row.gambar ?? "",
       row.ringkasan ?? "",
       isiValue,
@@ -291,7 +303,7 @@ export function upsertPost(row: {
   }
   const info = db
     .prepare(
-      "INSERT INTO posts (type, slug, judul, tanggal, kategori, penulis, gambar, ringkasan, isi, populer, sort, file, status, unit_slug, pengirim, publish_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+      "INSERT INTO posts (type, slug, judul, tanggal, kategori, penulis, penulis_jabatan, gambar, ringkasan, isi, populer, sort, file, status, unit_slug, pengirim, publish_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
     )
     .run(
       row.type,
@@ -300,6 +312,7 @@ export function upsertPost(row: {
       row.tanggal ?? "",
       row.kategori ?? "",
       row.penulis ?? null,
+      row.penulis_jabatan ?? null,
       row.gambar ?? "",
       row.ringkasan ?? "",
       isiValue,

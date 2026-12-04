@@ -10,6 +10,7 @@ export default function PostCard({
   gambar,
   hasFile,
   author,
+  authorJabatan,
   pengirim,
   coverMode = "cover",
 }: {
@@ -21,6 +22,7 @@ export default function PostCard({
   gambar?: string;
   hasFile?: boolean;
   author?: string;
+  authorJabatan?: string;
   pengirim?: string;
   coverMode?: "cover" | "contain";
 }) {
@@ -92,6 +94,11 @@ export default function PostCard({
         {meta && <p className="mt-1 text-xs text-zinc-400">{meta}</p>}
         {author && (
           <p className="mt-0.5 text-xs text-zinc-400">Oleh: {author}</p>
+        )}
+        {authorJabatan && (
+          <p className="mt-0.5 text-[11px] leading-snug text-zinc-500">
+            {authorJabatan}
+          </p>
         )}
         {pengirim && (
           <p className="mt-0.5 text-xs text-zinc-400">Dikirim oleh: {pengirim}</p>

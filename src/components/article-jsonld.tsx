@@ -42,7 +42,11 @@ export default function ArticleJsonLd({
     data.dateModified = post.tanggal;
   }
   if (post.penulis) {
-    data.author = { "@type": "Person", name: post.penulis };
+    data.author = {
+      "@type": "Person",
+      name: post.penulis,
+      ...(post.penulis_jabatan ? { jobTitle: post.penulis_jabatan } : {}),
+    };
   }
 
   return (

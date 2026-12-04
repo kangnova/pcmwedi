@@ -26,6 +26,7 @@ export default function KhutbahPage() {
     gambar: p.gambar,
     coverMode: coverMode(p.gambar),
     author: p.penulis ?? undefined,
+    authorJabatan: p.penulis_jabatan ?? undefined,
     pengirim: p.pengirim ?? undefined,
   }));
 

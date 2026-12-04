@@ -13,6 +13,7 @@ export type CardItem = {
   hasFile?: boolean;
   coverMode?: "cover" | "contain";
   author?: string;
+  authorJabatan?: string;
   pengirim?: string;
 };
 

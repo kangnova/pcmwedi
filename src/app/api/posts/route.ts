@@ -135,6 +135,10 @@ export async function POST(req: Request) {
     tanggal: body.tanggal ?? "",
     kategori: body.kategori ?? "",
     penulis: body.penulis ?? null,
+    penulis_jabatan:
+      body.penulis_jabatan !== undefined
+        ? String(body.penulis_jabatan).trim() || null
+        : undefined,
     gambar,
     ringkasan,
     isi,

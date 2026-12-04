@@ -64,6 +64,11 @@ export default async function KhutbahDetail({
           <div className="mt-5 flex flex-col items-center gap-1 text-sm text-white/75">
             <span>{formatTanggal(k.tanggal)}</span>
             {k.penulis && <span>Oleh: {k.penulis}</span>}
+            {k.penulis_jabatan && (
+              <span className="mx-auto max-w-md text-xs leading-relaxed text-accent/90">
+                {k.penulis_jabatan}
+              </span>
+            )}
             {k.pengirim && <span>Dikirim oleh: {k.pengirim}</span>}
           </div>
         </div>
